@@ -1,0 +1,29 @@
+name: Build Gemini-NX
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkita64:latest
+
+    steps:
+      - name: Checkout do codigo
+        uses: actions/checkout@v4
+
+      - name: Instalar bibliotecas do Switch
+        run: |
+          dkp-pacman -Syu --noconfirm switch-sdl2 switch-sdl2_ttf switch-curl switch-mbedtls switch-nlohmann-json
+
+      - name: Compilar .nro
+        run: |
+          make -j$(nproc)
+
+      - name: Disponibilizar Gemini-NX.nro para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gemini-NX
+          path: gemini-nx.nro
